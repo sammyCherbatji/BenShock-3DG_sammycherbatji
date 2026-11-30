@@ -23,7 +23,6 @@ public class PlayerVisualEffects : MonoBehaviour
     private Quaternion targetDirectionRotation;
 
     private float currentRecoil;
-
     private float lastHorizontal;
     private float lastVertical = 1f;
 
@@ -71,16 +70,11 @@ public class PlayerVisualEffects : MonoBehaviour
 
         if (!aimingAtMouse)
         {
-            float directionRotation = 0f;
-
-            if (lastVertical < 0f)
-                directionRotation = 180f;
-            else if (lastHorizontal < 0f)
-                directionRotation = -90f;
-            else if (lastHorizontal > 0f)
-                directionRotation = 90f;
+            float directionRotation =
+                Mathf.Atan2(lastHorizontal, lastVertical) * Mathf.Rad2Deg;
 
             float bank = -lastHorizontal * bankAngle;
+
             float pitch = lastVertical * pitchAngle;
 
             targetDirectionRotation =
@@ -109,14 +103,13 @@ public class PlayerVisualEffects : MonoBehaviour
         direction.y = 0f;
         direction.Normalize();
 
-        float angle = Mathf.Atan2(direction.x, direction.z)
-                      * Mathf.Rad2Deg;
+        float angle =
+            Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
 
         aimingAtMouse = true;
 
         targetDirectionRotation =
-            originalRotation *
-            Quaternion.Euler(0f, angle, 0f);
+            originalRotation * Quaternion.Euler(0f, angle, 0f);
     }
 
     public void PlayShootingRecoil()
