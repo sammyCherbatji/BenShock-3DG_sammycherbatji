@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -30,7 +29,12 @@ public class PlayerHealth : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponentInParent<EnemyAI>() != null)
+        bool isEnemy =
+            other.GetComponentInParent<EnemyAI>() != null ||
+            other.GetComponentInParent<ShooterEnemyAI>() != null ||
+            other.GetComponentInParent<TankEnemyAI>() != null;
+
+        if (isEnemy)
         {
             TakeDamage(damageAmount);
         }
