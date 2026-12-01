@@ -7,7 +7,9 @@ public class BossHealth : MonoBehaviour
     public int maxHealth = 100;
     public Slider healthSlider;
     public GameObject victoryPanel;
-
+    public bool IsBelowHalfHealth =>
+        currentHealth <= maxHealth * 0.5f;
+        
     private int currentHealth;
     private bool defeated = false;
 
@@ -38,7 +40,10 @@ public class BossHealth : MonoBehaviour
         if (currentHealth <= 0)
             DefeatBoss();
     }
-
+    public float GetHealthPercentage()
+    {
+        return (float)currentHealth / maxHealth * 100f;
+    }
     private void DefeatBoss()
     {
         defeated = true;

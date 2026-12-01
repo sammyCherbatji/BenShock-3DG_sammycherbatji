@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections.Generic;
 
 public class EnemySpawner : MonoBehaviour
@@ -7,6 +8,12 @@ public class EnemySpawner : MonoBehaviour
     public GameObject enemyPrefab;
     public GameObject shooterEnemyPrefab;
     public GameObject tankEnemyPrefab;
+
+    [Header("Boss")]
+    public GameObject bossPrefab;
+    public Vector3 bossSpawnPosition = new Vector3(0f, 0.8f, 12f);
+    public Slider bossHealthSlider;
+    public GameObject victoryPanel;
 
     [Header("Player")]
     public Transform player;
@@ -21,33 +28,56 @@ public class EnemySpawner : MonoBehaviour
     [Header("Spawn Distance")]
     public float minSpawnDistance = 10f;
     public float maxSpawnDistance = 20f;
-    public float minimumEnemySpacing = 5f;
+    public float minimumEnemySpacing = 4f;
     public int maxSpawnAttempts = 30;
 
     [Header("Difficulty")]
-    public float spawnInterval = 3f;
-    public float minimumSpawnInterval = 1f;
-    public float difficultyIncreaseTime = 120f;
+    public float spawnInterval = 1.5f;
+    public float minimumSpawnInterval = 0.5f;
+    public float difficultyIncreaseTime = 60f;
 
-    public int maxEnemies = 10;
-    public int maximumEnemyLimit = 18;
+    public int maxEnemies = 14;
+    public int maximumEnemyLimit = 24;
 
     [Header("Enemy Unlock Times")]
-    public float shooterUnlockTime = 30f;
-    public float tankUnlockTime = 60f;
+    public float shooterUnlockTime = 10f;
+    public float tankUnlockTime = 20f;
 
     [Header("Wave Settings")]
     public float waveDuration = 30f;
 
     private float spawnTimer;
     private float elapsedTime;
+    private bool bossSpawned;
+
+    private GameObject preloadedBoss;
+
+    private readonly List<GameObject> activeEnemies = new List<GameObject>();
+
+    private void Start()
+    {
+        if (bossHealthSlider != null)
+            bossHealthSlider.gameObject.SetActive(false);
+
+        if (victoryPanel != null)
+            victoryPanel.SetActive(false);
+
+        PreloadBoss();
+    }
 
     private void Update()
     {
-        if (player == null)
+        if (player == null || bossSpawned)
             return;
 
         elapsedTime += Time.deltaTime;
+
+        if (elapsedTime >= waveDuration * 4f)
+        {
+            StartBossFight();
+            return;
+        }
+
         spawnTimer += Time.deltaTime;
 
         if (spawnTimer >= GetCurrentSpawnInterval())
@@ -55,15 +85,35 @@ public class EnemySpawner : MonoBehaviour
             spawnTimer = 0f;
 
             if (GetEnemyCount() < GetCurrentEnemyLimit())
-            {
                 SpawnEnemy();
-            }
         }
     }
 
-    private int GetCurrentWave()
+    private void PreloadBoss()
     {
-        return Mathf.FloorToInt(elapsedTime / waveDuration) + 1;
+        if (bossPrefab == null)
+        {
+            Debug.LogError("EnemySpawner: Boss prefab is not assigned!");
+            return;
+        }
+
+        preloadedBoss = Instantiate(
+            bossPrefab,
+            bossSpawnPosition,
+            Quaternion.identity
+        );
+
+        preloadedBoss.SetActive(false);
+
+        BossHealth bossHealth = preloadedBoss.GetComponent<BossHealth>();
+
+        if (bossHealth != null)
+        {
+            bossHealth.healthSlider = bossHealthSlider;
+            bossHealth.victoryPanel = victoryPanel;
+        }
+
+        Debug.Log("Boss preloaded successfully.");
     }
 
     private float GetDifficultyProgress()
@@ -89,7 +139,35 @@ public class EnemySpawner : MonoBehaviour
 
     private int GetEnemyCount()
     {
-        return GameObject.FindGameObjectsWithTag("Enemy").Length;
+        activeEnemies.RemoveAll(enemy => enemy == null);
+        return activeEnemies.Count;
+    }
+
+    private void StartBossFight()
+    {
+        bossSpawned = true;
+
+        foreach (GameObject enemy in activeEnemies)
+        {
+            if (enemy != null)
+                Destroy(enemy);
+        }
+
+        activeEnemies.Clear();
+
+        if (preloadedBoss == null)
+        {
+            Debug.LogError("EnemySpawner: Preloaded boss is missing!");
+            return;
+        }
+
+        preloadedBoss.transform.position = bossSpawnPosition;
+        preloadedBoss.SetActive(true);
+
+        if (bossHealthSlider != null)
+            bossHealthSlider.gameObject.SetActive(true);
+
+        Debug.Log("WAVE 5: BOSS FIGHT STARTED!");
     }
 
     private void SpawnEnemy()
@@ -123,7 +201,8 @@ public class EnemySpawner : MonoBehaviour
             spawnPosition.z = Mathf.Clamp(spawnPosition.z, minZ, maxZ);
             spawnPosition.y = spawnHeight;
 
-            if (Vector3.Distance(spawnPosition, player.position) < minSpawnDistance)
+            if (Vector3.Distance(spawnPosition, player.position)
+                < minSpawnDistance)
                 continue;
 
             if (IsTooCloseToAnotherEnemy(spawnPosition))
@@ -136,20 +215,24 @@ public class EnemySpawner : MonoBehaviour
             );
 
             enemy.tag = "Enemy";
+            activeEnemies.Add(enemy);
+
             return;
         }
     }
 
     private bool IsTooCloseToAnotherEnemy(Vector3 position)
     {
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
-
-        foreach (GameObject enemy in enemies)
+        foreach (GameObject enemy in activeEnemies)
         {
+            if (enemy == null)
+                continue;
+
             Vector3 enemyPosition = enemy.transform.position;
             enemyPosition.y = position.y;
 
-            if (Vector3.Distance(position, enemyPosition) < minimumEnemySpacing)
+            if (Vector3.Distance(position, enemyPosition)
+                < minimumEnemySpacing)
                 return true;
         }
 
@@ -158,45 +241,31 @@ public class EnemySpawner : MonoBehaviour
 
     private GameObject ChooseEnemyPrefab()
     {
-        List<GameObject> availableEnemies = new List<GameObject>();
-        List<int> weights = new List<int>();
+        int normalWeight = enemyPrefab != null ? 4 : 0;
 
-        if (enemyPrefab != null)
-        {
-            availableEnemies.Add(enemyPrefab);
-            weights.Add(6);
-        }
+        int shooterWeight =
+            elapsedTime >= shooterUnlockTime && shooterEnemyPrefab != null
+            ? 3 : 0;
 
-        if (elapsedTime >= shooterUnlockTime && shooterEnemyPrefab != null)
-        {
-            availableEnemies.Add(shooterEnemyPrefab);
-            weights.Add(3);
-        }
+        int tankWeight =
+            elapsedTime >= tankUnlockTime && tankEnemyPrefab != null
+            ? 3 : 0;
 
-        if (elapsedTime >= tankUnlockTime && tankEnemyPrefab != null)
-        {
-            availableEnemies.Add(tankEnemyPrefab);
-            weights.Add(1);
-        }
+        int totalWeight = normalWeight + shooterWeight + tankWeight;
 
-        if (availableEnemies.Count == 0)
+        if (totalWeight == 0)
             return null;
-
-        int totalWeight = 0;
-
-        foreach (int weight in weights)
-            totalWeight += weight;
 
         int randomWeight = Random.Range(0, totalWeight);
 
-        for (int i = 0; i < availableEnemies.Count; i++)
-        {
-            randomWeight -= weights[i];
+        if (randomWeight < normalWeight)
+            return enemyPrefab;
 
-            if (randomWeight < 0)
-                return availableEnemies[i];
-        }
+        randomWeight -= normalWeight;
 
-        return availableEnemies[0];
+        if (randomWeight < shooterWeight)
+            return shooterEnemyPrefab;
+
+        return tankEnemyPrefab;
     }
 }

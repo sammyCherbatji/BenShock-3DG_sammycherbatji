@@ -117,7 +117,7 @@ public class ShooterEnemyAI : MonoBehaviour
         if (projectileScript != null)
         {
             projectileScript.isBossProjectile = true;
-            projectileScript.damage = 1;
+            projectileScript.damage = 15;
             projectileScript.speed = projectileSpeed;
             projectileScript.SetDirection(direction);
         }

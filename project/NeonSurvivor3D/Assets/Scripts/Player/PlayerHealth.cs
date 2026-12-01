@@ -8,8 +8,10 @@ public class PlayerHealth : MonoBehaviour
     public int maxHealth = 100;
     public int currentHealth;
     public int lives = 3;
-    public int damageAmount = 20;
-    public float damageCooldown = 1f;
+    public int damageAmount = 10;
+
+    public float damageCooldown = 0.6f;
+    private float nextDamageTime;
 
     public TMP_Text healthText;
     public TMP_Text livesText;
@@ -18,7 +20,6 @@ public class PlayerHealth : MonoBehaviour
     [Header("Shield Settings")]
     public float shieldDuration = 8f;
 
-    private float nextDamageTime;
     private bool shieldActive = false;
 
     private void Start()
