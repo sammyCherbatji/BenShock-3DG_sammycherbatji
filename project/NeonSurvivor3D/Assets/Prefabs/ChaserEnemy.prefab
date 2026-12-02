@@ -132,6 +132,9 @@ MonoBehaviour:
   closeRangeSpeed: 4.5
   closeRange: 5
   turnSpeed: 8
+  stoppingDistance: 2.2
+  separationRadius: 3.5
+  separationStrength: 2
 --- !u!114 &227273859937343359
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -146,6 +149,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 3
   scoreValue: 100
+  destructionEffect: {fileID: 8110084211602681722, guid: a28de28abc82140ebbe20ba3acccff0c, type: 3}
 --- !u!54 &4376486802906152963
 Rigidbody:
   m_ObjectHideFlags: 0

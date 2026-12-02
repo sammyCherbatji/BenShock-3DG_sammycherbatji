@@ -173,3 +173,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 8
   scoreValue: 250
+  destructionEffect: {fileID: 8110084211602681722, guid: a28de28abc82140ebbe20ba3acccff0c, type: 3}

@@ -140,6 +140,13 @@ public class BossAI : MonoBehaviour
         if (shockwaveVisual != null)
             shockwaveVisual.PlayShockwave(transform.position);
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(
+                AudioManager.Instance.bossShockwave
+            );
+        }
+
         PlayerHealth playerHealth =
             player.GetComponentInParent<PlayerHealth>();
 

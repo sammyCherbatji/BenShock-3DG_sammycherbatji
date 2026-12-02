@@ -56,6 +56,13 @@ public class BossShooting : MonoBehaviour
             Quaternion.identity
         );
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(
+                AudioManager.Instance.bossShoot
+            );
+        }
+
         Projectile projectileScript =
             projectile.GetComponent<Projectile>();
 

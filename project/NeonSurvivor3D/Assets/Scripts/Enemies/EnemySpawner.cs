@@ -14,7 +14,8 @@ public class EnemySpawner : MonoBehaviour
     public Vector3 bossSpawnPosition = new Vector3(0f, 0.8f, 12f);
     public Slider bossHealthSlider;
     public GameObject victoryPanel;
-
+    public GameObject bossExplosionPrefab;
+    
     [Header("Player")]
     public Transform player;
 
@@ -106,6 +107,10 @@ public class EnemySpawner : MonoBehaviour
         preloadedBoss.SetActive(false);
 
         BossHealth bossHealth = preloadedBoss.GetComponent<BossHealth>();
+        if (bossHealth != null)
+        {
+            bossHealth.bossExplosionPrefab = bossExplosionPrefab;
+        }
 
         if (bossHealth != null)
         {
@@ -146,6 +151,13 @@ public class EnemySpawner : MonoBehaviour
     private void StartBossFight()
     {
         bossSpawned = true;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMusic(
+                AudioManager.Instance.bossMusic
+            );
+        }
 
         foreach (GameObject enemy in activeEnemies)
         {

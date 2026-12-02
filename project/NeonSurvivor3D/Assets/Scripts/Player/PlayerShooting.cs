@@ -19,6 +19,9 @@ public class PlayerShooting : MonoBehaviour
     [Header("Visual Effects")]
     public PlayerVisualEffects visualEffects;
 
+    [Header("Shooting Particles")]
+    public ParticleSystem muzzleFlash;
+
     private float nextFireTime;
     private bool rapidFireActive = false;
 
@@ -109,6 +112,18 @@ public class PlayerShooting : MonoBehaviour
             if (visualEffects != null)
             {
                 visualEffects.PlayShootingRecoil();
+            }
+
+            if (muzzleFlash != null)
+            {
+                muzzleFlash.Play();
+            }
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySFX(
+                    AudioManager.Instance.playerShoot
+                );
             }
         }
     }

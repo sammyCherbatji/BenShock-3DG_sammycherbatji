@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using System.Collections;
 
 public class PlayerHealth : MonoBehaviour
@@ -95,8 +96,18 @@ public class PlayerHealth : MonoBehaviour
 
         if (lives <= 0)
         {
+            currentHealth = 0;
+
             Debug.Log("GAME OVER");
-            Time.timeScale = 0f;
+
+            ScoreManager.finalScore =
+                ScoreManager.Instance != null
+                ? ScoreManager.Instance.score
+                : 0;
+
+            Time.timeScale = 1f;
+
+            SceneManager.LoadScene("GameOver");
             return;
         }
 

@@ -1,15 +1,20 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 
 public class BossHealth : MonoBehaviour
 {
+    [Header("Boss Health")]
     public int maxHealth = 100;
     public Slider healthSlider;
     public GameObject victoryPanel;
+
+    [Header("Boss Destruction")]
+    public GameObject bossExplosionPrefab;
+    public float explosionLifetime = 4f;
+
     public bool IsBelowHalfHealth =>
         currentHealth <= maxHealth * 0.5f;
-        
+
     private int currentHealth;
     private bool defeated = false;
 
@@ -40,13 +45,50 @@ public class BossHealth : MonoBehaviour
         if (currentHealth <= 0)
             DefeatBoss();
     }
+
     public float GetHealthPercentage()
     {
         return (float)currentHealth / maxHealth * 100f;
     }
+
+
     private void DefeatBoss()
     {
         defeated = true;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(
+                AudioManager.Instance.bossDefeat
+            );
+        }
+
+        if (bossExplosionPrefab != null)
+        {
+            GameObject explosion = Instantiate(
+                bossExplosionPrefab,
+                transform.position,
+                Quaternion.identity
+            );
+
+            Destroy(explosion, explosionLifetime);
+        }
+
+        foreach (Renderer bossRenderer in GetComponentsInChildren<Renderer>())
+        {
+            bossRenderer.enabled = false;
+        }
+
+        if (healthSlider != null)
+            healthSlider.gameObject.SetActive(false);
+
+        StartCoroutine(VictorySequence());
+    }
+
+
+    private System.Collections.IEnumerator VictorySequence()
+    {
+        yield return new WaitForSeconds(1.5f);
 
         if (victoryPanel != null)
             victoryPanel.SetActive(true);

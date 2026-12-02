@@ -1,10 +1,11 @@
-
 using UnityEngine;
 using TMPro;
 
 public class ScoreManager : MonoBehaviour
 {
     public static ScoreManager Instance;
+
+    public static int finalScore = 0;
 
     [Header("Score Settings")]
     public int score = 0;
