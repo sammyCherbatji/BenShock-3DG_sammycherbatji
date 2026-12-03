@@ -7,7 +7,7 @@ public class BossShockwaveVisual : MonoBehaviour
     [Header("Ring Settings")]
     public int segments = 96;
     public float startRadius = 0.5f;
-    public float maxRadius = 8f;
+    public float maxRadius = 5f;
     public float duration = 0.9f;
     public float height = 0.08f;
 

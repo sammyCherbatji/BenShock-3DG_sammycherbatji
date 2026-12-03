@@ -228,7 +228,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossShockwaveVisual
   segments: 96
   startRadius: 0.5
-  maxRadius: 8
+  maxRadius: 5
   duration: 0.9
   height: 0.08
   ringWidth: 0.3
@@ -392,6 +392,8 @@ MonoBehaviour:
   maxHealth: 100
   healthSlider: {fileID: 0}
   victoryPanel: {fileID: 0}
+  bossExplosionPrefab: {fileID: 0}
+  explosionLifetime: 4
 --- !u!114 &1645090733823399444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -404,17 +406,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0004c7538fe804a0794e0e9245d10331, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossAI
-  preferredDistance: 14
-  retreatSpeed: 2
+  preferredDistance: 13
+  retreatSpeed: 3.5
   minX: -21
   maxX: 21
   minZ: -21
   maxZ: 21
-  chargeSpeed: 6
+  chargeSpeed: 8
   stoppingDistance: 2.5
-  turnSpeed: 8
+  turnSpeed: 12
   shockwaveVisual: {fileID: 7196234135811973285}
-  attackRange: 3
+  attackRange: 8
   attackCooldown: 4
   attackDamage: 50
 --- !u!114 &3618290794821935059
