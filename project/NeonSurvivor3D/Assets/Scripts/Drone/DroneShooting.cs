@@ -15,11 +15,13 @@ public class DroneShooting : MonoBehaviour
 
     private float nextFireTime;
     private Transform currentTarget;
-
     private int damageUpgradeCount = 0;
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         FindTarget();
 
         if (currentTarget != null && Time.time >= nextFireTime)
@@ -31,7 +33,7 @@ public class DroneShooting : MonoBehaviour
 
     private void FindTarget()
     {
-        Collider[] enemies = Physics.OverlapSphere(
+        Collider[] targets = Physics.OverlapSphere(
             transform.position,
             detectionRange,
             enemyLayers
@@ -40,20 +42,31 @@ public class DroneShooting : MonoBehaviour
         currentTarget = null;
         float closestDistance = detectionRange;
 
-        foreach (Collider enemy in enemies)
+        foreach (Collider target in targets)
         {
-            if (enemy.GetComponentInParent<EnemyHealth>() == null)
+            EnemyHealth normalEnemy =
+                target.GetComponentInParent<EnemyHealth>();
+
+            BossHealth boss =
+                target.GetComponentInParent<BossHealth>();
+
+            if (normalEnemy == null && boss == null)
                 continue;
+
+            Transform targetTransform =
+                normalEnemy != null
+                    ? normalEnemy.transform
+                    : boss.transform;
 
             float distance = Vector3.Distance(
                 transform.position,
-                enemy.transform.position
+                targetTransform.position
             );
 
             if (distance < closestDistance)
             {
                 closestDistance = distance;
-                currentTarget = enemy.transform;
+                currentTarget = targetTransform;
             }
         }
     }
@@ -63,9 +76,11 @@ public class DroneShooting : MonoBehaviour
         if (projectilePrefab == null || firePoint == null)
             return;
 
-        Vector3 direction = currentTarget.position - firePoint.position;
+        if (currentTarget == null)
+            return;
 
-        direction.Normalize();
+        Vector3 direction =
+            (currentTarget.position - firePoint.position).normalized;
 
         GameObject projectile = Instantiate(
             projectilePrefab,
@@ -90,9 +105,7 @@ public class DroneShooting : MonoBehaviour
         damageUpgradeCount++;
 
         if (damageUpgradeCount % 2 == 0)
-        {
             projectileDamage += 1;
-        }
 
         Debug.Log("DRONE DAMAGE UPGRADED!");
     }
