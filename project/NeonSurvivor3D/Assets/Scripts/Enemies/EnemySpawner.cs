@@ -10,6 +10,7 @@ public class EnemySpawner : MonoBehaviour
     public GameObject tankEnemyPrefab;
 
     [Header("Boss")]
+    public bool enableBossFight = true;
     public GameObject bossPrefab;
     public Vector3 bossSpawnPosition = new Vector3(0f, 0.8f, 12f);
     public Slider bossHealthSlider;
@@ -63,7 +64,10 @@ public class EnemySpawner : MonoBehaviour
         if (victoryPanel != null)
             victoryPanel.SetActive(false);
 
-        PreloadBoss();
+        if (enableBossFight)
+        {
+            PreloadBoss();
+        }
     }
 
     private void Update()
@@ -73,7 +77,7 @@ public class EnemySpawner : MonoBehaviour
 
         elapsedTime += Time.deltaTime;
 
-        if (elapsedTime >= waveDuration * 4f)
+        if (enableBossFight && elapsedTime >= waveDuration * 4f)
         {
             StartBossFight();
             return;
