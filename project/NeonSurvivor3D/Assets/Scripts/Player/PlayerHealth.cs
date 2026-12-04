@@ -107,6 +107,13 @@ public class PlayerHealth : MonoBehaviour
 
             Time.timeScale = 1f;
 
+            PlayerPrefs.SetString(
+                "LastPlayedLevel",
+                SceneManager.GetActiveScene().name
+            );
+
+            PlayerPrefs.Save();
+
             SceneManager.LoadScene("GameOver");
             return;
         }

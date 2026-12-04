@@ -21,7 +21,13 @@ public class GameOverUI : MonoBehaviour
     public void RestartGame()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Level3");
+
+        string lastLevel = PlayerPrefs.GetString(
+            "LastPlayedLevel",
+            "Level1"
+        );
+
+        SceneManager.LoadScene(lastLevel);
     }
 
     public void MainMenu()

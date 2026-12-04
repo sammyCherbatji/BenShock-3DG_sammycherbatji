@@ -13627,10 +13627,10 @@ MonoBehaviour:
   minimumEnemySpacing: 3
   maxSpawnAttempts: 30
   spawnInterval: 2.5
-  minimumSpawnInterval: 0.8
+  minimumSpawnInterval: 1
   difficultyIncreaseTime: 45
   maxEnemies: 8
-  maximumEnemyLimit: 18
+  maximumEnemyLimit: 16
   shooterUnlockTime: 15
   tankUnlockTime: 30
   levelDuration: 90

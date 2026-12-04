@@ -13620,15 +13620,15 @@ MonoBehaviour:
   minZ: -22
   maxZ: 22
   spawnHeight: 1
-  minSpawnDistance: 8
+  minSpawnDistance: 10
   maxSpawnDistance: 20
-  minimumEnemySpacing: 3
+  minimumEnemySpacing: 4
   maxSpawnAttempts: 30
-  spawnInterval: 2.5
-  minimumSpawnInterval: 1
-  difficultyIncreaseTime: 30
-  maxEnemies: 8
-  maximumEnemyLimit: 16
+  spawnInterval: 3.5
+  minimumSpawnInterval: 2
+  difficultyIncreaseTime: 45
+  maxEnemies: 4
+  maximumEnemyLimit: 8
   levelDuration: 60
   victoryPanel: {fileID: 189606594}
   countdownText: {fileID: 2051269328}
